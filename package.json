@@ -1,0 +1,10 @@
+{
+  "name": "travel-budget-ai",
+  "version": "1.0.0",
+  "description": "AI-Powered Travel Planning & Budget Optimization Platform",
+  "scripts": {
+    "dev:server": "cd server && npm start",
+    "dev:client": "cd client && npm run dev",
+    "install:all": "cd server && npm install && cd ../client && npm install"
+  }
+}

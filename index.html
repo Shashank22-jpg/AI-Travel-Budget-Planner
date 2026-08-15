@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Generate stunning modern images from text using AI.">
+    <title>Aura - AI Image Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Elements for Premium Look -->
+    <div class="bg-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- Main Application Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <h1>AURA</h1>
+            </div>
+            <p class="subtitle">Next-Gen AI Image Synthesis</p>
+        </header>
+
+        <!-- Configuration Panel -->
+        <div class="glass-panel config-panel">
+            <div class="input-group">
+                <label for="api-key" class="tooltip-trigger">
+                    <i class="fa-solid fa-key"></i> Hugging Face API Key
+                    <span class="tooltip">Get this from your Hugging Face account settings > access tokens</span>
+                </label>
+                <div class="input-wrapper">
+                    <input type="password" id="api-key" placeholder="hf_xxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+                    <button id="toggle-key-visibility" class="icon-btn" title="Toggle visibility">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <main class="main-workspace">
+            <!-- Left Panel: Input Area -->
+            <div class="glass-panel generator-panel">
+                <div class="input-group prompt-group">
+                    <label for="prompt-input">Prompt</label>
+                    <div class="textarea-wrapper">
+                        <textarea id="prompt-input" placeholder="A futuristic cyberpunk city at neon glowing sunset, highly detailed, 8k resolution, unreal engine 5 render..." rows="5"></textarea>
+                        <button id="clear-prompt" class="icon-btn clear-btn" title="Clear prompt" style="display: none;">
+                            <i class="fa-solid fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="generate-btn" class="primary-btn">
+                    <span class="btn-content">
+                        <i class="fa-solid fa-bolt"></i> Generate Image
+                    </span>
+                    <div class="btn-glow"></div>
+                </button>
+                <div id="status-message" class="status-message"></div>
+            </div>
+
+            <!-- Right Panel: Output Area -->
+            <div class="glass-panel result-panel">
+                <div class="result-container" id="result-container">
+                    <!-- Default State -->
+                    <div class="empty-state" id="empty-state">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Your creation will appear here</p>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div class="loading-state hidden" id="loading-state">
+                        <div class="spinner">
+                            <div class="double-bounce1"></div>
+                            <div class="double-bounce2"></div>
+                        </div>
+                        <p class="loading-text">Synthesizing Pixels<span class="dots">...</span></p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar"></div>
+                        </div>
+                    </div>
+
+                    <!-- Image State -->
+                    <div class="image-state hidden" id="image-state">
+                        <img id="generated-image" src="" alt="Generated AI Image">
+                        <div class="image-overlay">
+                            <button id="download-btn" class="action-btn" title="Download Image">
+                                <i class="fa-solid fa-download"></i> Download High-Res
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Powered by <a href="https://huggingface.co/" target="_blank">Hugging Face Stable Diffusion API</a></p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
