@@ -1,107 +1,66 @@
-import React, { useState } from 'react';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { useEffect, useState } from 'react';
 import { CurrencyProvider } from './context/CurrencyContext';
-import { TripProvider } from './context/TripContext';
-import { ToastProvider, useToast } from './context/ToastContext';
+import { TripProvider, useTrip } from './context/TripContext';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
-import { AiFloatingWidget } from './components/ai/AiFloatingWidget';
-
 import { HomePage } from './pages/HomePage';
-import { PlanTripPage } from './pages/PlanTripPage';
-import { TripResultsPage } from './pages/TripResultsPage';
-import { MyTripsPage } from './pages/MyTripsPage';
-import { TripDetailsPage } from './pages/TripDetailsPage';
-import { DashboardPage } from './pages/DashboardPage';
 import { DestinationsPage } from './pages/DestinationsPage';
 import { DestinationDetailsPage } from './pages/DestinationDetailsPage';
-import { AiAssistantPage } from './pages/AiAssistantPage';
-import { LoginPage } from './pages/LoginPage';
-import { SignUpPage } from './pages/SignUpPage';
-import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
-import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
-import { AboutPage } from './pages/AboutPage';
+import { PlanTripPage } from './pages/PlanTripPage';
+import { MyTripsPage } from './pages/MyTripsPage';
 import { FaqPage } from './pages/FaqPage';
 
-const AppContent: React.FC = () => {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [pageParams, setPageParams] = useState<any>({});
-  const { isAuthenticated } = useAuth();
-  const { addToast } = useToast();
-
-  const handleNavigate = (page: string, params?: any) => {
-    if ((page === 'dashboard' || page === 'my-trips' || page === 'profile') && !isAuthenticated) {
-      addToast('Please sign in or register to view saved trips and account dashboard.', 'info');
-      setCurrentPage('login');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
+function Shell() {
+  const [hash, setHash] = useState(window.location.hash);
+  const [, page = 'home', id] = hash.split('/');
+  const { storageError } = useTrip();
+  useEffect(() => {
+    function move() {
+      setHash(window.location.hash);
     }
-    setCurrentPage(page);
-    if (params) setPageParams(params);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'home':
-        return <HomePage onNavigate={handleNavigate} />;
-      case 'plan':
-        return <PlanTripPage onNavigate={handleNavigate} />;
-      case 'results':
-        return <TripResultsPage onNavigate={handleNavigate} />;
-      case 'my-trips':
-        return <MyTripsPage onNavigate={handleNavigate} />;
-      case 'trip-details':
-        return <TripDetailsPage id={pageParams.id} onNavigate={handleNavigate} />;
-      case 'dashboard':
-        return <DashboardPage onNavigate={handleNavigate} />;
-      case 'destinations':
-        return <DestinationsPage onNavigate={handleNavigate} />;
-      case 'destination-details':
-        return <DestinationDetailsPage id={pageParams.id} onNavigate={handleNavigate} />;
-      case 'ai-assistant':
-        return <AiAssistantPage onNavigate={handleNavigate} />;
-      case 'login':
-        return <LoginPage onNavigate={handleNavigate} />;
-      case 'signup':
-        return <SignUpPage onNavigate={handleNavigate} />;
-      case 'forgot-password':
-        return <ForgotPasswordPage onNavigate={handleNavigate} />;
-      case 'profile':
-        return <ProfileSettingsPage onNavigate={handleNavigate} />;
-      case 'about':
-        return <AboutPage />;
-      case 'faq':
-        return <FaqPage />;
-      default:
-        return <HomePage onNavigate={handleNavigate} />;
-    }
-  };
-
+    window.addEventListener('hashchange', move);
+    return () => window.removeEventListener('hashchange', move);
+  }, []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.querySelector('main')?.focus({ preventScroll: true });
+    const title = document.querySelector('h1')?.textContent;
+    document.title = title ? title + ' · Travel Budget Planner' : 'Travel Budget Planner';
+  }, [hash]);
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-sky-500 selection:text-slate-950">
-      <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
-      <main className="flex-1">
-        {renderPage()}
+    <div className="app">
+      <Navbar page={page} />
+      {storageError && (
+        <p className="notice" role="alert">
+          Browser storage is unavailable. Changes will last until you leave the page.
+        </p>
+      )}
+      <main key={hash} tabIndex={-1}>
+        {page === 'budget' ? (
+          <PlanTripPage />
+        ) : page === 'destinations' && id ? (
+          <DestinationDetailsPage id={id} />
+        ) : page === 'destinations' ? (
+          <DestinationsPage />
+        ) : page === 'trips' ? (
+          <MyTripsPage id={id} />
+        ) : page === 'guide' ? (
+          <FaqPage />
+        ) : (
+          <HomePage />
+        )}
       </main>
-      <Footer onNavigate={handleNavigate} />
-      <AiFloatingWidget onNavigate={handleNavigate} />
+      <Footer />
     </div>
   );
-};
-
-export const App: React.FC = () => {
+}
+export function App() {
   return (
-    <AuthProvider>
-      <CurrencyProvider>
-        <TripProvider>
-          <ToastProvider>
-            <AppContent />
-          </ToastProvider>
-        </TripProvider>
-      </CurrencyProvider>
-    </AuthProvider>
+    <CurrencyProvider>
+      <TripProvider>
+        <Shell />
+      </TripProvider>
+    </CurrencyProvider>
   );
-};
-
+}
 export default App;

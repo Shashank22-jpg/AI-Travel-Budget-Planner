@@ -1,0 +1,17 @@
+Travel Budget Planner
+
+Map data: Natural Earth 1:50m, via https://github.com/topojson/world-atlas (countries-50m, v2).
+
+Hyderabad by PaviKukku, CC0 via https://commons.wikimedia.org/wiki/File:Hyderabad_-_Charminar.jpg
+
+Destination photographs from the original catalog on Unsplash:
+manali — https://images.unsplash.com/photo-1626621341517-bbf3d9990a23
+goa — https://images.unsplash.com/photo-1512343879784-a960bf40e7f2
+kerala — https://images.unsplash.com/photo-1602216056096-3b40cc0c9944
+bangalore — https://images.unsplash.com/photo-1596176530529-78163a4f7af2
+jaipur — https://images.unsplash.com/photo-1477587458883-47145ed94245
+dubai — https://images.unsplash.com/photo-1512453979798-5ea266f8880c
+singapore — https://images.unsplash.com/photo-1525625293386-3f8f99389edd
+bali — https://images.unsplash.com/photo-1537996194471-e657df975ab4
+paris — https://images.unsplash.com/photo-1502602898657-3e91760cbb34
+london — https://images.unsplash.com/photo-1513635269975-59663e0ac1ad

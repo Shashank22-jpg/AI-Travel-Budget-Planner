@@ -1,86 +1,136 @@
-import React, { useState } from 'react';
-import { Search, MapPin, Sparkles, Filter, ChevronRight, Star, Globe } from 'lucide-react';
-import { Card } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
-import { Badge } from '../components/ui/Badge';
-import { LocationSearchInput } from '../components/common/LocationSearchInput';
-import { POPULAR_DESTINATIONS } from '../data/destinationsData';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Heart, Search } from 'lucide-react';
+import { useState } from 'react';
 import { useCurrency } from '../context/CurrencyContext';
 import { useTrip } from '../context/TripContext';
-import { getOrSynthesizeDestination } from '../services/destinationService';
-import { LocationData } from '../types';
+import { picks } from '../services/places';
+import type { Destination } from '../types';
 
-export const DestinationsPage: React.FC<{ onNavigate: (page: string, params?: any) => void }> = ({ onNavigate }) => {
+export function DestinationCard({ dest: d }: { dest: Destination }) {
   const { format } = useCurrency();
-  const { updateWizardState } = useTrip();
-
-  const handleGlobalLocationSelect = (loc: LocationData) => {
-    const dest = getOrSynthesizeDestination(loc);
-    updateWizardState({
-      destination: dest,
-      destinationData: loc,
-      nightlyHotelRate: dest.averageHotelCost,
-      selectedActivities: dest.activities ? [dest.activities[0]] : []
-    });
-    onNavigate('plan');
-  };
-
+  const { favorites, toggleFavorite } = useTrip();
+  const saved = favorites.includes(d.id);
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 animate-fade-in">
-      <div className="space-y-4 text-center max-w-3xl mx-auto">
-        <Badge variant="purple">Global Destination Discovery</Badge>
-        <h1 className="text-4xl font-extrabold text-white">Search Any Travel Spot Worldwide</h1>
-        <p className="text-sm text-slate-400">Discover peak season windows, weather patterns, crowd levels, and daily average budgets for any city, country, or tourist landmark.</p>
-      </div>
-
-      <div className="max-w-3xl mx-auto bg-slate-900/90 p-4 rounded-3xl border border-sky-500/30 shadow-2xl">
-        <LocationSearchInput
-          placeholder="Search any destination in the world (e.g. Kyoto, Reykjavik, Santorini, Kathmandu, Manali)..."
-          onSelectLocation={handleGlobalLocationSelect}
-        />
-      </div>
-
-      <div className="pt-6">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-            <Globe className="w-5 h-5 text-sky-400" /> Featured Popular Destinations
-          </h2>
+    <article
+      className="photo"
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.transform =
+          'perspective(800px) rotateX(' +
+          (0.5 - (e.clientY - r.top) / r.height) * 8 +
+          'deg) rotateY(' +
+          ((e.clientX - r.left) / r.width - 0.5) * 9 +
+          'deg) translateY(-3px)';
+      }}
+      onPointerLeave={(e) => (e.currentTarget.style.transform = '')}
+    >
+      <a href={'#/destinations/' + d.id}>
+        <img src={d.image} loading="lazy" alt="" />
+        <div className="caption">
+          <span>{d.country === 'United Arab Emirates' ? 'UAE' : d.country}</span>
+          <h3>{d.name}</h3>
+          <p>
+            {format(d.averageDailyCost)} <span>/ day</span>
+          </p>
         </div>
+        <ArrowUpRight className="launch" size={22} />
+      </a>
+      <button
+        className="heart"
+        aria-label={(saved ? 'Remove from favorites: ' : 'Favorite ') + d.name}
+        aria-pressed={saved}
+        onClick={() => toggleFavorite(d.id)}
+      >
+        <Heart size={17} fill={saved ? 'currentColor' : 'none'} />
+      </button>
+    </article>
+  );
+}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {POPULAR_DESTINATIONS.map(dest => (
-            <Card
-              key={dest.id}
-              className="group border-slate-800 hover:border-sky-500/50 cursor-pointer overflow-hidden transition-all duration-300"
-              onClick={() => onNavigate('destination-details', { id: dest.id })}
-            >
-              <div className="h-48 relative">
-                <img src={dest.image} alt={dest.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-                <div className="absolute top-3 right-3">
-                  <Badge variant={dest.type === 'Domestic' ? 'info' : 'purple'}>{dest.type || 'Featured'}</Badge>
-                </div>
-                <div className="absolute bottom-3 left-4 right-4">
-                  <h3 className="text-xl font-bold text-white">{dest.name}, {dest.country}</h3>
-                  <span className="text-xs text-sky-400 font-semibold">{dest.recommendedPeriods}</span>
-                </div>
-              </div>
+export function Featured() {
+  const [start, setStart] = useState(0);
+  return (
+    <section className="wrap featured">
+      <div className="section-head">
+        <h2>Popular destinations</h2>
+        <div className="arrows">
+          <a href="#/destinations" className="text-link">
+            View all <ArrowUpRight size={16} />
+          </a>
+          <button
+            aria-label="Previous destinations"
+            onClick={() => setStart((start - 1 + picks.length) % picks.length)}
+          >
+            <ArrowLeft />
+          </button>
+          <button aria-label="Next destinations" onClick={() => setStart((start + 1) % picks.length)}>
+            <ArrowRight />
+          </button>
+        </div>
+      </div>
+      <div className="gallery carousel" aria-live="polite">
+        {Array.from({ length: 4 }, (_, i) => picks[(start + i) % picks.length]).map((d) => (
+          <DestinationCard key={d.id} dest={d} />
+        ))}
+      </div>
+    </section>
+  );
+}
 
-              <div className="p-5 space-y-4 text-xs">
-                <p className="text-slate-400 line-clamp-2">{dest.description}</p>
-                <div className="grid grid-cols-2 gap-2 text-slate-300 pt-2 border-t border-slate-800/80">
-                  <div><span className="text-slate-500 block">Avg Daily Cost:</span> <strong className="text-sky-400 text-sm">{format(dest.averageDailyCost)}</strong></div>
-                  <div><span className="text-slate-500 block">Avg Hotel Cost:</span> <strong className="text-white text-sm">{format(dest.averageHotelCost)}</strong></div>
-                </div>
-
-                <Button variant="outline" size="sm" className="w-full justify-between mt-2">
-                  <span>View 12-Month Calendar</span> <ChevronRight className="w-4 h-4" />
-                </Button>
-              </div>
-            </Card>
+export function DestinationsPage() {
+  const [query, search] = useState(''),
+    [group, choose] = useState('All');
+  const { favorites } = useTrip();
+  const choices = picks.filter(
+    (d) =>
+      [d.name, d.country, d.category].join(' ').toLowerCase().includes(query.trim().toLowerCase()) &&
+      (group === 'All' ||
+        (group === 'Favorites'
+          ? favorites.includes(d.id)
+          : group === 'India'
+            ? d.country === 'India'
+            : d.country !== 'India')),
+  );
+  return (
+    <section className="wrap inner">
+      <h1>Destinations</h1>
+      <p>Typical daily costs for one person, before the journey there.</p>
+      <div className="filters">
+        <div className="seg">
+          {['All', 'India', 'International', 'Favorites'].map((g) => (
+            <button key={g} aria-pressed={g === group} onClick={() => choose(g)}>
+              {g}
+            </button>
           ))}
         </div>
+        <label className="searchline">
+          <Search size={18} />
+          <input
+            type="search"
+            value={query}
+            placeholder="Search destinations"
+            aria-label="Search destinations"
+            onChange={(e) => search(e.target.value)}
+          />
+        </label>
       </div>
-    </div>
+      <div className="gallery">
+        {choices.map((d) => (
+          <DestinationCard key={d.id} dest={d} />
+        ))}
+      </div>
+      {!choices.length && (
+        <div className="empty">
+          <p>
+            {group === 'Favorites' && !query
+              ? 'Tap the heart on a destination to keep it here.'
+              : 'No matching guides. You can also search for a city in the planner.'}
+          </p>
+          <a className="text-link" href="#/home">
+            Open planner <ArrowRight size={16} />
+          </a>
+        </div>
+      )}
+    </section>
   );
-};
+}

@@ -1,29 +1,45 @@
-import { TripWizardState, ExpenseBreakdown, Destination, LocationData, TransportMode } from '../types';
+import type {
+  TripWizardState,
+  ExpenseBreakdown,
+  Destination,
+  LocationData,
+  TransportMode,
+} from '../types';
 
-export function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  if (!lat1 || !lon1 || !lat2 || !lon2) return 0;
+export function calculateHaversineDistance(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number,
+): number {
+  if (![lat1, lon1, lat2, lon2].every(Number.isFinite)) return 0;
   if (lat1 === lat2 && lon1 === lon2) return 0;
 
   const R = 6371; // Earth's radius in kilometers
   const dLat = (lat2 - lat1) * (Math.PI / 180);
   const dLon = (lon2 - lon1) * (Math.PI / 180);
-  
-  const a = 
+
+  const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * 
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    
+    Math.cos(lat1 * (Math.PI / 180)) *
+      Math.cos(lat2 * (Math.PI / 180)) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return Math.round(R * c);
 }
 
 export function getSeasonalFactor(destination: Destination | null, month: string) {
-  if (!destination) return { accommodationMultiplier: 1.0, seasonType: 'Standard' };
-  
+  if (!destination || destination.isCustomLocation)
+    return { accommodationMultiplier: 1.0, seasonType: 'Standard' };
+
   const m = destination.monthlyCalendar.find(
-    item => item.month.toLowerCase() === month.toLowerCase() || item.short.toLowerCase() === month.toLowerCase()
+    (item) =>
+      item.month.toLowerCase() === month.toLowerCase() ||
+      item.short.toLowerCase() === month.toLowerCase(),
   );
-  
+
   if (!m) return { accommodationMultiplier: 1.0, seasonType: 'Standard' };
 
   if (m.crowdLevel === 'Peak') {
@@ -43,7 +59,7 @@ export function getTransportCostForMode(mode: TransportMode, state: TripWizardSt
       state.startingLocationData.latitude,
       state.startingLocationData.longitude,
       state.destinationData.latitude,
-      state.destinationData.longitude
+      state.destinationData.longitude,
     );
   }
 
@@ -61,12 +77,14 @@ export function getTransportCostForMode(mode: TransportMode, state: TripWizardSt
       baseOneWayPerPerson = Math.max(600, Math.round(distanceKm * 0.9));
     }
   } else if (dest) {
-    const matchedOpt = dest.transportOptions.find(o => o.mode === mode);
+    const matchedOpt = dest.transportOptions.find((o) => o.mode === mode);
     if (matchedOpt) {
       baseOneWayPerPerson = matchedOpt.costPerPerson;
     }
   }
 
+  if (mode === state.transportMode && state.fareOverride != null)
+    baseOneWayPerPerson = state.fareOverride;
   const journeyMultiplier = state.transportOneWay ? 1.0 : 2.0;
   const perPersonTotal = Math.round(baseOneWayPerPerson * journeyMultiplier);
   const totalAllTravelers = Math.round(perPersonTotal * Math.max(1, state.travelers));
@@ -75,7 +93,7 @@ export function getTransportCostForMode(mode: TransportMode, state: TripWizardSt
     baseOneWayPerPerson,
     journeyMultiplier,
     perPersonTotal,
-    totalAllTravelers
+    totalAllTravelers,
   };
 }
 
@@ -86,8 +104,11 @@ export function calculateTripBudget(state: TripWizardState): ExpenseBreakdown {
   const transportation = transportInfo.totalAllTravelers;
 
   const seasonal = getSeasonalFactor(dest, state.selectedMonth);
-  const nights = Math.max(1, state.days - 1);
-  const accommodation = nights * state.rooms * state.nightlyHotelRate * seasonal.accommodationMultiplier;
+  const nights = Math.max(0, state.days - 1);
+  const accommodation =
+    nights *
+    state.rooms *
+    Math.round(state.nightlyHotelRate * (state.exactRoomRate ? 1 : seasonal.accommodationMultiplier));
 
   const food = state.days * state.travelers * state.dailyFoodCostPerPerson;
 
@@ -103,7 +124,15 @@ export function calculateTripBudget(state: TripWizardState): ExpenseBreakdown {
   const miscellaneous = state.miscellaneousCost;
 
   const total = Math.round(
-    transportation + accommodation + food + activities + localTransport + shopping + insurance + emergency + miscellaneous
+    transportation +
+      accommodation +
+      food +
+      activities +
+      localTransport +
+      shopping +
+      insurance +
+      emergency +
+      miscellaneous,
   );
 
   const costPerPerson = Math.round(total / Math.max(1, state.travelers));
@@ -121,6 +150,6 @@ export function calculateTripBudget(state: TripWizardState): ExpenseBreakdown {
     miscellaneous: Math.round(miscellaneous),
     total,
     costPerPerson,
-    dailyAverage
+    dailyAverage,
   };
 }

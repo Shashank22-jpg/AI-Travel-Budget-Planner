@@ -124,6 +124,8 @@ export interface TripWizardState {
   rooms: number;
   transportMode: TransportMode;
   transportOneWay: boolean;
+  fareOverride?: number;
+  exactRoomRate?: boolean;
   accommodationType: AccommodationType;
   nightlyHotelRate: number;
   foodPreference: FoodPreference;
@@ -171,4 +173,5 @@ export interface SavedTrip {
   breakdown: ExpenseBreakdown;
   travelStyle: TravelStyle;
   createdAt: string;
+  plan?: TripWizardState;
 }

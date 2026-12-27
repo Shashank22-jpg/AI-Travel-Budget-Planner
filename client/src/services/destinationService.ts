@@ -3,12 +3,16 @@ import { POPULAR_DESTINATIONS } from '../data/destinationsData';
 
 export function findMatchingLocalDestination(location: LocationData): Destination | null {
   const query = location.name.toLowerCase();
-  const full = location.displayName.toLowerCase();
 
-  const match = POPULAR_DESTINATIONS.find(d => {
+  const match = POPULAR_DESTINATIONS.find((d) => {
     const dName = d.name.toLowerCase();
     const dCountry = d.country.toLowerCase();
-    return query.includes(dName) || dName.includes(query) || full.includes(dName);
+    return (
+      query === dName &&
+      (!location.country ||
+        location.country.toLowerCase() === dCountry ||
+        (location.countryCode === 'AE' && dName === 'dubai'))
+    );
   });
 
   if (match) {
@@ -21,7 +25,7 @@ export function findMatchingLocalDestination(location: LocationData): Destinatio
       latitude: location.latitude,
       longitude: location.longitude,
       displayName: location.displayName,
-      flag: location.flag
+      flag: location.flag,
     };
   }
 
@@ -35,13 +39,40 @@ export function synthesizeDestinationFromLocation(location: LocationData): Desti
   const countryLower = (location.country || '').toLowerCase();
   const countryCode = (location.countryCode || '').toUpperCase();
 
-  const highCostCountries = ['FR', 'US', 'GB', 'CH', 'JP', 'AU', 'SG', 'IT', 'DE', 'IS', 'NL', 'SE', 'NO', 'CA'];
+  const highCostCountries = [
+    'FR',
+    'US',
+    'GB',
+    'CH',
+    'JP',
+    'AU',
+    'SG',
+    'IT',
+    'DE',
+    'IS',
+    'NL',
+    'SE',
+    'NO',
+    'CA',
+  ];
   const midCostCountries = ['AE', 'ES', 'GR', 'TH', 'TR', 'MY', 'BR', 'MX', 'ZA', 'EG', 'NP'];
 
   let costTier: 'High' | 'Mid' | 'Budget' = 'Budget';
-  if (highCostCountries.includes(countryCode) || countryLower.includes('france') || countryLower.includes('united states') || countryLower.includes('switzerland') || countryLower.includes('japan')) {
+  if (
+    highCostCountries.includes(countryCode) ||
+    countryLower.includes('france') ||
+    countryLower.includes('united states') ||
+    countryLower.includes('switzerland') ||
+    countryLower.includes('japan')
+  ) {
     costTier = 'High';
-  } else if (midCostCountries.includes(countryCode) || countryLower.includes('uae') || countryLower.includes('greece') || countryLower.includes('turkey') || countryLower.includes('thailand')) {
+  } else if (
+    midCostCountries.includes(countryCode) ||
+    countryLower.includes('uae') ||
+    countryLower.includes('greece') ||
+    countryLower.includes('turkey') ||
+    countryLower.includes('thailand')
+  ) {
     costTier = 'Mid';
   }
 
@@ -59,9 +90,35 @@ export function synthesizeDestinationFromLocation(location: LocationData): Desti
     baseFoodCost = 2200;
   }
 
-  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const monthShorts = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  
+  const months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  const monthShorts = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
   const isNorthern = location.latitude > 15;
   const isSouthern = location.latitude < -15;
 
@@ -72,24 +129,28 @@ export function synthesizeDestinationFromLocation(location: LocationData): Desti
     let weatherNote = 'Pleasant weather for travel';
 
     if (isNorthern) {
-      if (idx >= 4 && idx <= 8) { // May to Sep
+      if (idx >= 4 && idx <= 8) {
+        // May to Sep
         score = idx === 6 || idx === 7 ? 9 : 8;
         crowd = idx === 6 || idx === 7 ? 'Peak' : 'High';
         costMult = idx === 6 || idx === 7 ? 1.3 : 1.15;
         weatherNote = 'Warm sunny weather, clear skies';
-      } else if (idx === 11 || idx === 0 || idx === 1) { // Dec to Feb
+      } else if (idx === 11 || idx === 0 || idx === 1) {
+        // Dec to Feb
         score = 6;
         crowd = 'Low';
         costMult = 0.85;
         weatherNote = 'Cooler winter temperatures, low crowds';
       }
     } else if (isSouthern) {
-      if (idx === 11 || idx === 0 || idx === 1) { // Dec to Feb
+      if (idx === 11 || idx === 0 || idx === 1) {
+        // Dec to Feb
         score = 9;
         crowd = 'Peak';
         costMult = 1.3;
         weatherNote = 'Sunny summer climate';
-      } else if (idx >= 5 && idx <= 7) { // Jun to Aug
+      } else if (idx >= 5 && idx <= 7) {
+        // Jun to Aug
         score = 6;
         crowd = 'Low';
         costMult = 0.85;
@@ -107,7 +168,7 @@ export function synthesizeDestinationFromLocation(location: LocationData): Desti
       crowdLevel: crowd,
       weatherDesc: weatherNote,
       costMultiplier: costMult,
-      weatherNote
+      weatherNote,
     };
   });
 
@@ -120,29 +181,29 @@ export function synthesizeDestinationFromLocation(location: LocationData): Desti
       name: `${destName} City Highlights & Landmark Tour`,
       cost: Math.round(baseDailyCost * 0.25),
       duration: '3 Hours',
-      category: 'Sightseeing'
+      category: 'Sightseeing',
     },
     {
       id: `act-${destName.toLowerCase()}-2`,
       name: `Cultural Heritage & Museum Pass`,
       cost: Math.round(baseDailyCost * 0.2),
       duration: '4 Hours',
-      category: 'Museums'
+      category: 'Museums',
     },
     {
       id: `act-${destName.toLowerCase()}-3`,
       name: `Local Food & Gastronomy Walk`,
       cost: Math.round(baseDailyCost * 0.18),
       duration: '2.5 Hours',
-      category: 'Local Tours'
+      category: 'Local Tours',
     },
     {
       id: `act-${destName.toLowerCase()}-4`,
       name: `${destName} Nature & Scenic Exploration`,
       cost: Math.round(baseDailyCost * 0.22),
       duration: 'Full Day',
-      category: 'Adventure'
-    }
+      category: 'Adventure',
+    },
   ];
 
   const transportOptions: TransportOption[] = [
@@ -151,28 +212,28 @@ export function synthesizeDestinationFromLocation(location: LocationData): Desti
       costPerPerson: Math.round(baseDailyCost * 1.8),
       durationFormatted: '3h 30m flight',
       comfortRating: 5,
-      isBestValue: costTier === 'High'
+      isBestValue: costTier === 'High',
     },
     {
       mode: 'Train',
       costPerPerson: Math.round(baseDailyCost * 0.9),
       durationFormatted: '6h express train',
       comfortRating: 4,
-      isCheapest: costTier !== 'High'
+      isCheapest: costTier !== 'High',
     },
     {
       mode: 'Bus',
       costPerPerson: Math.round(baseDailyCost * 0.5),
       durationFormatted: '8h luxury coach',
       comfortRating: 3,
-      isCheapest: true
+      isCheapest: true,
     },
     {
       mode: 'Car',
       costPerPerson: Math.round(baseDailyCost * 1.2),
       durationFormatted: '5h self-drive',
-      comfortRating: 4
-    }
+      comfortRating: 4,
+    },
   ];
 
   return {
@@ -189,8 +250,8 @@ export function synthesizeDestinationFromLocation(location: LocationData): Desti
     isCustomLocation: true,
     type: location.countryCode === 'IN' ? 'Domestic' : 'International',
     category: 'Global Travel Destination',
-    description: `Explore ${destName}, ${countryName} with estimated dynamic AI travel intelligence, seasonal crowd scores, and travel budget forecasts.`,
-    image: `https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80`,
+    description: `Explore ${destName}, ${countryName} using regional cost estimates.`,
+    image: '/globe.webp',
     peakSeason: isNorthern ? 'May - September' : 'December - February',
     offSeason: isNorthern ? 'November - February' : 'June - August',
     recommendedPeriods: isNorthern ? 'May, Sep, Oct' : 'Nov, Dec, Mar',
@@ -199,7 +260,7 @@ export function synthesizeDestinationFromLocation(location: LocationData): Desti
     averageFoodCost: baseFoodCost,
     activities: defaultActivities,
     transportOptions,
-    monthlyCalendar
+    monthlyCalendar,
   };
 }
 
