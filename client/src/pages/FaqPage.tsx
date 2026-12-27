@@ -4,13 +4,16 @@ export function FaqPage() {
     <section className="wrap inner guide">
       <h1>How it works</h1>
       <p>
-        Choose a route, month, trip length and group size. The estimate covers the whole group. You can
-        edit the assumptions behind each cost.
+        Choose a route, departure date, trip length and group size. The estimate covers the whole group.
+        You can edit the assumptions behind each cost.
       </p>
       <h2>Travel</h2>
       <p>
-        Fares are rough estimates based on straight-line distance and a minimum per person. A return trip
-        counts both directions. Check schedules and fares with a carrier before booking.
+        Selected Indian routes show published train fares by service and class, or starting bus prices.
+        These prices are dated references. Where no fare is listed, a distance estimate is used. The
+        return starts at the same price. On supported routes you can select a different return service
+        and class. You can also enter the complete group total. Check stations, dates, fees and available
+        seats on the booking site.
       </p>
       <h2>Rooms and meals</h2>
       <p>
@@ -19,9 +22,10 @@ export function FaqPage() {
       </p>
       <h2>Where do prices come from?</h2>
       <p>
-        Featured places use sample city budgets. Other places use regional estimates. The calendar and
-        exchange rates are approximate. You can enter a quoted price in your display currency for a more
-        accurate total.
+        Open the source beside each published price to review current terms. Prices without a source are
+        estimates. Enter the final travel or hotel checkout amount for everyone in INR, including fees.
+        Changing dates or group size clears those amounts. Converted prices use Frankfurter reference
+        rates and may differ from your card rate.
       </p>
       <h2>Where are my trips saved?</h2>
       <p>

@@ -1,3 +1,4 @@
+import { scenery } from './scenery';
 import * as T from 'three';
 import { jet, marker, cloud } from './models';
 import type { LocationData } from '../../types';
@@ -86,6 +87,7 @@ export function createScene(canvas: HTMLCanvasElement, atlas: T.Texture) {
   const rim = new T.DirectionalLight(0xffffff, 1.35);
   rim.position.set(2, 4, -3);
   scene.add(rim);
+  const backdrop = scenery(scene);
   const world = new T.Group();
   scene.add(world);
   const sphere = earth(atlas);
@@ -133,9 +135,7 @@ export function createScene(canvas: HTMLCanvasElement, atlas: T.Texture) {
   let time = 0,
     last = 0,
     frame = 0,
-    visible = false,
-    dragging = false,
-    stillUntil = 0;
+    visible = false;
   function locate(from: LocationData, to: LocationData, first = false) {
     const a = coordinate(from),
       b = coordinate(to);
@@ -186,12 +186,8 @@ export function createScene(canvas: HTMLCanvasElement, atlas: T.Texture) {
       lng += (targetY - lng) * ease;
       moving = Math.abs(targetX - lat) + Math.abs(targetY - lng) > 0.0001;
     }
-    const drift = play && !dragging && now > stillUntil;
-    world.rotation.set(
-      lat,
-      lng + (drift ? 0.165 * Math.min(1, (now - stillUntil) / 1200) * Math.sin(time * 0.34) : 0),
-      -0.095,
-    );
+    backdrop(camera, time);
+    world.rotation.set(lat, lng + (play ? 0.215 * Math.sin(time * 0.31) : 0), -0.095);
     for (const [i, pin] of [start, end].entries()) {
       pin.position.copy(dots[i].position).applyQuaternion(world.quaternion);
       pin.rotation.z = -pin.position.x * 0.42;
@@ -225,37 +221,43 @@ export function createScene(canvas: HTMLCanvasElement, atlas: T.Texture) {
   function request() {
     if (!frame && visible) frame = requestAnimationFrame(draw);
   }
+
+  const hero = canvas.closest('.hero') as HTMLElement;
+  const anchor = canvas.parentElement!;
   function resize() {
-    const ratio = Math.min(window.devicePixelRatio, 1.8);
-    renderer.setSize(
-      Math.max(1, canvas.clientWidth * ratio),
-      Math.max(1, canvas.clientHeight * ratio),
-      false,
-    );
+    const box = hero.getBoundingClientRect(),
+      center = anchor.getBoundingClientRect();
+    if (!box.width || !center.width) return;
+    // The canvas covers the entire hero. Keep the globe aligned to its grid cell
+    // independently of the form height and device aspect ratio.
+    const left = center.left - box.left,
+      top = center.top - box.top;
+    const unit = center.width / 3.16;
+    camera.left = -1.58 - left / unit;
+    camera.right = camera.left + box.width / unit;
+    camera.top = 1.28 + top / unit;
+    camera.bottom = camera.top - box.height / unit;
+    camera.updateProjectionMatrix();
+    Object.assign(canvas.style, {
+      left: -left + 'px',
+      top: -top + 'px',
+      width: box.width + 'px',
+      height: box.height + 'px',
+    });
+    const ratio = Math.min(window.devicePixelRatio, 1.65, Math.sqrt(1650000 / (box.width * box.height)));
+    renderer.setSize(Math.max(1, box.width * ratio), Math.max(1, box.height * ratio), false);
     request();
   }
   const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(canvas);
+  resizeObserver.observe(hero);
+  resizeObserver.observe(anchor);
+  resize();
   const intersection = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     request();
   });
   intersection.observe(canvas);
   animate.addEventListener('change', request);
-  function turn(x: number, y: number) {
-    moving = false;
-    if (!dragging) {
-      lng = world.rotation.y;
-      dragging = true;
-    }
-    lng += x;
-    lat = T.MathUtils.clamp(lat + y, -1.36, 1.36);
-    request();
-  }
-  function release() {
-    dragging = false;
-    stillUntil = performance.now() + 2300;
-  }
   function dispose() {
     cancelAnimationFrame(frame);
     intersection.disconnect();
@@ -264,13 +266,13 @@ export function createScene(canvas: HTMLCanvasElement, atlas: T.Texture) {
     scene.traverse((el) => {
       if (el instanceof T.Mesh || el instanceof T.Line) {
         el.geometry.dispose();
-        el.material.dispose();
+        for (const m of Array.isArray(el.material) ? el.material : [el.material]) m.dispose();
       }
     });
     atlas.dispose();
     renderer.dispose();
   }
-  return { locate, turn, release, dispose };
+  return { locate, dispose };
 }
 export async function init(canvas: HTMLCanvasElement) {
   if (!canvas.isConnected) return;

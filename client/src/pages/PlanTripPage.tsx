@@ -1,3 +1,5 @@
+import { BookingDesk } from '../components/common/BookingDesk';
+import { dates, prettyDate } from '../services/itinerary';
 import { useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
@@ -28,10 +30,10 @@ import { TripResultsPage } from './TripResultsPage';
 import type { Activity, TravelStyle, TripWizardState, AccommodationType } from '../types';
 
 function Money({ label, value, change }: { label: string; value: number; change: (v: number) => void }) {
-  const { currency } = useCurrency();
-  const rate = CURRENCIES[currency].rateAgainstINR;
+  const { currency, rates } = useCurrency();
+  const rate = rates.values[currency];
   const [editing, setEditing] = useState<string>();
-  const shown = Math.round(value * rate);
+  const shown = Math.round(value * rate * 100) / 100;
   return (
     <label className="money">
       <span>{label}</span>
@@ -41,16 +43,16 @@ function Money({ label, value, change }: { label: string; value: number; change:
           key={currency}
           aria-label={label}
           type="text"
-          inputMode="numeric"
-          maxLength={8}
+          inputMode="decimal"
+          maxLength={11}
           value={editing ?? shown}
           onFocus={(e) => e.target.select()}
           onBlur={() => setEditing(undefined)}
           onChange={(e) => {
             const n = e.target.value;
-            if (!/^\d*$/.test(n)) return;
+            if (!/^\d{0,8}(\.\d{0,2})?$/.test(n)) return;
             setEditing(n);
-            change(Math.round(Number(n) / rate));
+            change(Math.round(((Number(n) || 0) / rate) * 100) / 100);
           }}
         />
       </span>
@@ -108,27 +110,24 @@ function Activities() {
   const { format } = useCurrency();
   const [name, rename] = useState('');
   const [cost, price] = useState(0);
-  const chosen = (a: Activity) => s.selectedActivities.some((v) => v.id === a.id);
   return (
     <>
-      <p className="note">Per person, once during the trip</p>
-      {s.destination!.activities.map((a) => (
-        <label className="check" key={a.id}>
-          <input
-            type="checkbox"
-            checked={chosen(a)}
-            onChange={() =>
-              set({
-                selectedActivities: chosen(a)
-                  ? s.selectedActivities.filter((v) => v.id !== a.id)
-                  : [...s.selectedActivities, a],
-              })
-            }
-          />
-          {a.name}
-          <strong>{format(a.cost)}</strong>
-        </label>
-      ))}
+      {s.selectedActivities
+        .filter((a) => !a.reference)
+        .map((a) => (
+          <div className="check" key={a.id}>
+            <button
+              onClick={() =>
+                set({ selectedActivities: s.selectedActivities.filter((v) => v.id !== a.id) })
+              }
+              aria-label={'Remove ' + a.name}
+            >
+              <X size={16} />
+            </button>
+            {a.name} (previous plan)<strong>{format(a.cost)}</strong>
+          </div>
+        ))}
+      <p className="note">Add your own activity price per person.</p>
       {s.customActivities.map((a) => (
         <div className="check" key={a.id}>
           <button
@@ -189,6 +188,7 @@ export function PlanTripPage() {
   const { format } = useCurrency();
   const d = s.destination!;
   const b = calculateTripBudget(s);
+  const { start, end } = dates(s);
   const season = getSeasonalFactor(d, s.selectedMonth);
   const { optimization, luxury } = compareTravelPlans(s);
   const [previous, undo] = useState<TripWizardState>();
@@ -218,12 +218,104 @@ export function PlanTripPage() {
         {s.days} {s.days === 1 ? 'day' : 'days'} in {d.name}
       </h1>
       <p>
-        {s.startingLocation} to {d.name} · {s.distanceKm?.toLocaleString()} km direct · {s.selectedMonth}{' '}
-        · {s.travelers}&nbsp;{s.travelers === 1 ? 'traveler' : 'travelers'}
+        {s.startingLocation} to {d.name} · {s.distanceKm?.toLocaleString()} km direct ·{' '}
+        {prettyDate(start, s.days === 1)}
+        {s.days > 1 ? ' – ' + prettyDate(end, true) : ''} · {s.travelers}&nbsp;
+        {s.travelers === 1 ? 'traveler' : 'travelers'}
       </p>
       <div className="budget-layout">
         <div className="controls">
           <TripForm compact />
+          <BookingDesk
+            editTravel={
+              <>
+                {' '}
+                <Money
+                  label="One-way fare per person"
+                  value={fare}
+                  change={(fareOverride) => set({ fareOverride })}
+                />
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={!s.transportOneWay}
+                    onChange={() => set({ transportOneWay: !s.transportOneWay })}
+                  />{' '}
+                  Include the return journey
+                </label>
+                {s.fareLabel ? (
+                  <p className="note">
+                    {s.fareLabel} ·{' '}
+                    {s.transportOneWay
+                      ? 'One way'
+                      : s.returnTicket
+                        ? 'Return on ' + s.returnTicket.label
+                        : 'Return estimated at the same rate'}
+                  </p>
+                ) : s.fareOverride != null ? (
+                  <button className="text-link" onClick={() => set({ fareOverride: undefined })}>
+                    Use distance estimate
+                  </button>
+                ) : (
+                  <p className="note">Estimated from distance. Enter a quoted fare if you have one.</p>
+                )}
+              </>
+            }
+            editStay={
+              <>
+                {' '}
+                <Counter label="Rooms" n={s.rooms} max={s.travelers} change={(n) => set({ rooms: n })} />
+                <select
+                  className="stay-select"
+                  aria-label="Room type"
+                  value={s.accommodationType}
+                  onChange={(e) => {
+                    const accommodationType = e.target.value as AccommodationType;
+                    set({
+                      accommodationType,
+                      nightlyHotelRate: Math.round(stayBase * rooms[accommodationType]),
+                      exactRoomRate: false,
+                    });
+                  }}
+                >
+                  {Object.keys(rooms).map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+                <Money
+                  label="Nightly price per room"
+                  value={
+                    s.exactRoomRate
+                      ? s.nightlyHotelRate
+                      : Math.round(s.nightlyHotelRate * season.accommodationMultiplier)
+                  }
+                  change={(nightlyHotelRate) => set({ nightlyHotelRate, exactRoomRate: true })}
+                />
+                {s.exactRoomRate ? (
+                  <button
+                    className="text-link"
+                    onClick={() =>
+                      set({
+                        nightlyHotelRate: Math.round(stayBase * rooms[s.accommodationType]),
+                        exactRoomRate: false,
+                      })
+                    }
+                  >
+                    Use seasonal rate
+                  </button>
+                ) : d.isCustomLocation ? (
+                  <p className="note">Regional estimate. Enter a current rate for your dates.</p>
+                ) : (
+                  <p className="note">
+                    {s.selectedMonth} room prices include a{' '}
+                    {Math.round(Math.abs(1 - season.accommodationMultiplier) * 100)}% seasonal{' '}
+                    {season.accommodationMultiplier < 1 ? 'discount' : 'increase'}.
+                  </p>
+                )}
+              </>
+            }
+            activities={<Activities key={d.id} />}
+          />
           <div className="panel">
             <div className="row style">
               <h2>Travel style</h2>
@@ -232,112 +324,30 @@ export function PlanTripPage() {
                 value={s.travelStyle}
                 choices={['Budget', 'Standard', 'Luxury']}
                 change={(style) =>
-                  set({ ...styleRates(style, stayBase, mealBase), exactRoomRate: false })
+                  s.stayTotal != null
+                    ? set({
+                        travelStyle: style,
+                        foodPreference: style,
+                        dailyFoodCostPerPerson: styleRates(style, stayBase, mealBase)
+                          .dailyFoodCostPerPerson,
+                      })
+                    : set({ ...styleRates(style, stayBase, mealBase), exactRoomRate: false })
                 }
               />
             </div>
-            <p className="note">Changing style resets room and food rates.</p>
+            <p className="note">
+              {s.stayTotal != null
+                ? 'Changing style keeps the stay total and resets meal prices.'
+                : 'Changing style resets hotel and meal prices.'}
+            </p>
             <Money
               label="Group budget (optional)"
               value={s.maxBudget}
               change={(maxBudget) => set({ maxBudget })}
             />
           </div>
-          <h2>Adjust costs</h2>
+          <h2>Daily costs and extras</h2>
           <div className="expenses">
-            <Section Icon={Plane} label="Travel" total={b.transportation}>
-              <Options
-                label="Transport type"
-                value={s.transportMode}
-                choices={d.transportOptions.map((t) => t.mode)}
-                change={(transportMode) => set({ transportMode, fareOverride: undefined })}
-              />
-              <Money
-                label="One-way fare per person"
-                value={fare}
-                change={(fareOverride) => set({ fareOverride })}
-              />
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={!s.transportOneWay}
-                  onChange={() => set({ transportOneWay: !s.transportOneWay })}
-                />{' '}
-                Include the return journey
-              </label>
-              {s.fareOverride != null ? (
-                <button className="text-link" onClick={() => set({ fareOverride: undefined })}>
-                  Use distance estimate
-                </button>
-              ) : (
-                <p className="note">Estimated from distance. Enter a quoted fare if you have one.</p>
-              )}
-            </Section>
-            <Section
-              Icon={BedDouble}
-              label={'Stay · ' + (s.days - 1) + (s.days === 2 ? ' night' : ' nights')}
-              total={b.accommodation}
-            >
-              {s.days === 1 ? (
-                <p>Day trips have no overnight charge.</p>
-              ) : (
-                <>
-                  <Counter
-                    label="Rooms"
-                    n={s.rooms}
-                    max={s.travelers}
-                    change={(n) => set({ rooms: n })}
-                  />
-                  <select
-                    className="stay-select"
-                    aria-label="Room type"
-                    value={s.accommodationType}
-                    onChange={(e) => {
-                      const accommodationType = e.target.value as AccommodationType;
-                      set({
-                        accommodationType,
-                        nightlyHotelRate: Math.round(stayBase * rooms[accommodationType]),
-                        exactRoomRate: false,
-                      });
-                    }}
-                  >
-                    {Object.keys(rooms).map((n) => (
-                      <option key={n}>{n}</option>
-                    ))}
-                  </select>
-                  <Money
-                    label="Nightly price per room"
-                    value={
-                      s.exactRoomRate
-                        ? s.nightlyHotelRate
-                        : Math.round(s.nightlyHotelRate * season.accommodationMultiplier)
-                    }
-                    change={(nightlyHotelRate) => set({ nightlyHotelRate, exactRoomRate: true })}
-                  />
-                  {s.exactRoomRate ? (
-                    <button
-                      className="text-link"
-                      onClick={() =>
-                        set({
-                          nightlyHotelRate: Math.round(stayBase * rooms[s.accommodationType]),
-                          exactRoomRate: false,
-                        })
-                      }
-                    >
-                      Use seasonal rate
-                    </button>
-                  ) : d.isCustomLocation ? (
-                    <p className="note">Regional estimate. Enter a current rate for your dates.</p>
-                  ) : (
-                    <p className="note">
-                      {s.selectedMonth} room prices include a{' '}
-                      {Math.round(Math.abs(1 - season.accommodationMultiplier) * 100)}% seasonal{' '}
-                      {season.accommodationMultiplier < 1 ? 'discount' : 'increase'}.
-                    </p>
-                  )}
-                </>
-              )}
-            </Section>
             <Section Icon={Utensils} label="Food" total={b.food}>
               <Options<TravelStyle>
                 label="Dining"
@@ -382,9 +392,6 @@ export function PlanTripPage() {
                 change={(dailyLocalTransportCost) => set({ dailyLocalTransportCost })}
               />
             </Section>
-            <Section Icon={Ticket} label="Activities" total={b.activities}>
-              <Activities />
-            </Section>
             <Section Icon={Wallet} label="Extras" total={extras}>
               <Money
                 label="Shopping"
@@ -408,13 +415,13 @@ export function PlanTripPage() {
               />
             </Section>
           </div>
-          <h2>Compare plans</h2>
+          <h2>Compare estimates</h2>
           <div className="panel compare">
             <div className="row">
               <strong>Your plan</strong>
               <strong>{format(b.total)}</strong>
             </div>
-            {s.days > 1 && (
+            {s.days > 1 && s.stayTotal == null && (
               <div className="row">
                 <span>Five-star stay</span>
                 <strong>{format(luxury.totalCost)}</strong>
@@ -438,7 +445,8 @@ export function PlanTripPage() {
               </>
             ) : (
               <p className="note">
-                You already have the lowest travel and room costs in this comparison.
+                No lower estimate for your current settings. Published prices and checkout totals stay
+                fixed.
               </p>
             )}
             {previous && (

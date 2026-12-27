@@ -5,7 +5,14 @@ import { calculateTripBudget } from '../../services/calculationEngine';
 export function SeasonPicker() {
   const { wizardState: s, updateWizardState: set } = useTrip();
   const { format } = useCurrency();
-  if (s.days === 1 || s.exactRoomRate || s.destination?.isCustomLocation) return null;
+  if (
+    s.travelTotal != null ||
+    s.stayTotal != null ||
+    s.days === 1 ||
+    s.exactRoomRate ||
+    s.destination?.isCustomLocation
+  )
+    return null;
   const months = s.destination!.monthlyCalendar.map(({ month, short }) => ({
     month,
     short,

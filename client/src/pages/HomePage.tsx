@@ -19,7 +19,7 @@ export function HomePage() {
                 </svg>
               </em>
             </h1>
-            <p>Estimate your travel, stay, food and activity costs in one place.</p>
+            <p>Compare fares, find a stay and plan your daily spend.</p>
           </div>
           <Globe from={s.startingLocationData!} to={s.destinationData!} />
           <TripForm />

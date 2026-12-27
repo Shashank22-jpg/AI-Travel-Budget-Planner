@@ -33,14 +33,36 @@ export interface LocationData {
 }
 
 export type TransportMode = 'Flight' | 'Train' | 'Bus' | 'Car' | 'Bike' | 'Metro';
-export type AccommodationType = 'Hostel' | 'Budget Hotel' | '3-Star Hotel' | '4-Star Hotel' | '5-Star Hotel' | 'Resort' | 'Airbnb' | 'Homestay' | 'Heritage Haveli' | 'Private Villa';
+export type AccommodationType =
+  | 'Hostel'
+  | 'Budget Hotel'
+  | '3-Star Hotel'
+  | '4-Star Hotel'
+  | '5-Star Hotel'
+  | 'Resort'
+  | 'Airbnb'
+  | 'Homestay'
+  | 'Heritage Haveli'
+  | 'Private Villa';
 export type AccommodationOption = AccommodationType;
 export type FoodPreference = 'Budget' | 'Standard' | 'Luxury';
 export type TravelStyle = 'Budget' | 'Standard' | 'Luxury';
 
-export type ActivityCategory = 'Sightseeing' | 'Adventure' | 'Museums' | 'Theme Parks' | 'Local Tours' | 'Beaches' | 'Trekking' | 'Shopping' | 'Entertainment' | 'Heritage';
+export type ActivityCategory =
+  | 'Sightseeing'
+  | 'Adventure'
+  | 'Museums'
+  | 'Theme Parks'
+  | 'Local Tours'
+  | 'Beaches'
+  | 'Trekking'
+  | 'Shopping'
+  | 'Entertainment'
+  | 'Heritage';
 
 export interface Activity {
+  reference?: string;
+  rateDate?: string;
   id: string;
   name: string;
   cost: number;
@@ -119,6 +141,12 @@ export interface TripWizardState {
   destinationData?: LocationData | null;
   distanceKm?: number;
   selectedMonth: string;
+  departureDate?: string;
+  fareLabel?: string;
+  returnTicket?: { label: string; price: number };
+  hotelLabel?: string;
+  travelTotal?: number;
+  stayTotal?: number;
   days: number;
   travelers: number;
   rooms: number;

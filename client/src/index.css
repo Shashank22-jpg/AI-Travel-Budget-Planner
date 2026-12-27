@@ -93,8 +93,7 @@ footer .wrap,
 .seg,
 .counter,
 .outline,
-.row,
-.drag-hint {
+.row {
   display: flex;
   align-items: center;
 }
@@ -300,44 +299,21 @@ p {
   max-width: calc(100% + 16px);
   margin-bottom: 15px;
 }
-.earth-wrap:after {
-  content: '';
-  position: absolute;
-  bottom: 5%;
-  left: 25%;
-  width: 50%;
-  height: 6%;
-  background: radial-gradient(ellipse, #1c668450, transparent 68%);
-  filter: blur(7px);
-  border-radius: 50%;
-  z-index: -1;
+
+.globe {
+  pointer-events: none;
 }
-canvas {
-  display: block;
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  cursor: grab;
-  touch-action: pan-y;
-  background: url(/globe.webp) center/100% 100% no-repeat;
-  -webkit-user-select: none;
-  user-select: none;
+.earth-wrap {
+  background: url(/globe.webp) center / contain no-repeat;
 }
-canvas[data-ready] {
+.earth-wrap:has(canvas[data-ready]) {
   background: none;
 }
-canvas:active {
-  cursor: grabbing;
-}
-.drag-hint {
+.earth-wrap canvas {
   position: absolute;
-  bottom: 4%;
-  gap: 7px;
-  color: #516776;
-  font-size: 13px;
-  font-weight: 550;
+  display: block;
   pointer-events: none;
+  max-width: none;
 }
 .ticket {
   align-self: start;
@@ -783,9 +759,6 @@ footer a:hover {
   padding: 10px;
 }
 @media (min-width: 1500px) {
-  .drag-hint {
-    bottom: 12px;
-  }
 }
 @media (max-width: 1220px) {
   .wrap {
@@ -853,9 +826,7 @@ footer a:hover {
   .globe {
     inset: 0 -5% 0 51%;
   }
-  .drag-hint {
-    bottom: 8%;
-  }
+
   .ticket {
     padding: 6px 13px 14px;
   }
@@ -953,9 +924,7 @@ footer a:hover {
   .earth-wrap {
     margin: 0;
   }
-  .drag-hint {
-    display: none;
-  }
+
   .fields {
     position: relative;
   }

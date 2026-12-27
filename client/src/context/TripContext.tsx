@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState } from 'react';
 import type { TripWizardState, SavedTrip } from '../types';
 import { blankTrip } from '../services/places';
 import { calculateTripBudget } from '../services/calculationEngine';
+import { dates, prettyDate, updatePlan, defaultFare } from '../services/itinerary';
 
 const TRIPS = 'travel_ai_trips';
 const DRAFT = 'tb_draft_v1';
@@ -13,7 +14,22 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 function usePlans() {
-  const [wizardState, setWizard] = useState<TripWizardState>(() => read(DRAFT, blankTrip()));
+  const [wizardState, setWizard] = useState<TripWizardState>(() => {
+    const saved = read(DRAFT, blankTrip());
+    const initial = { ...saved, departureDate: dates(saved).start };
+    if (
+      initial.fareOverride == null &&
+      initial.travelTotal == null &&
+      !saved.departureDate &&
+      saved.startingLocationData &&
+      saved.destinationData
+    )
+      Object.assign(
+        initial,
+        defaultFare(saved.startingLocationData, saved.destinationData, saved.transportMode),
+      );
+    return initial;
+  });
   const [savedTrips, setTrips] = useState<SavedTrip[]>(() =>
     read<SavedTrip[]>(TRIPS, []).filter((t) => t.id !== 'sample-1'),
   );
@@ -27,7 +43,7 @@ function usePlans() {
     }
   }
   function updateWizardState(change: Partial<TripWizardState>) {
-    const next = { ...wizardState, ...change };
+    const next = updatePlan(wizardState, change);
     setWizard(next);
     store(DRAFT, next);
   }
@@ -52,7 +68,7 @@ function usePlans() {
       startingLocationData: s.startingLocationData,
       destinationData: s.destinationData,
       distanceKm: s.distanceKm,
-      startDate: s.selectedMonth,
+      startDate: prettyDate(dates(s).start, true),
       days: s.days,
       travelers: s.travelers,
       travelStyle: s.travelStyle,

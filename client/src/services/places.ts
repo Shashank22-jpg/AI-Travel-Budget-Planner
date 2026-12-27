@@ -130,7 +130,14 @@ export function route(from: LocationData, to: LocationData, style: TravelStyle =
   const km = distance(from, to);
   // Local metro passes and scooter rentals belong in daily costs, not the intercity fare.
   const domestic = from.countryCode && from.countryCode === to.countryCode;
-  const modes: TransportMode[] = domestic ? ['Train', 'Bus', 'Car', 'Flight'] : ['Flight'];
+  const noTrain = [from.name, to.name].some((n) =>
+    ['Manali', 'Munnar', 'Ooty', 'Leh', 'Bali'].includes(n),
+  );
+  const modes: TransportMode[] = domestic
+    ? noTrain
+      ? ['Bus', 'Car', 'Flight']
+      : ['Train', 'Bus', 'Car', 'Flight']
+    : ['Flight'];
   const transportOptions = modes.map(
     (mode) =>
       dest.transportOptions.find((t) => t.mode === mode) ?? {
@@ -148,7 +155,7 @@ export function route(from: LocationData, to: LocationData, style: TravelStyle =
     fareOverride: undefined,
     exactRoomRate: false,
     destination: { ...dest, transportOptions },
-    transportMode: (domestic && km < 850 ? 'Train' : 'Flight') as TransportMode,
+    transportMode: (domestic && km < 850 ? (noTrain ? 'Bus' : 'Train') : 'Flight') as TransportMode,
     ...styleRates(style, dest.averageHotelCost, dest.averageFoodCost || 1200),
     selectedActivities: [],
     customActivities: [],

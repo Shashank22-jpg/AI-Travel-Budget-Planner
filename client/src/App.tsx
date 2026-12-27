@@ -8,6 +8,7 @@ import { DestinationsPage } from './pages/DestinationsPage';
 import { DestinationDetailsPage } from './pages/DestinationDetailsPage';
 import { PlanTripPage } from './pages/PlanTripPage';
 import { MyTripsPage } from './pages/MyTripsPage';
+import { RailPage } from './pages/RailPage';
 import { FaqPage } from './pages/FaqPage';
 
 function Shell() {
@@ -36,7 +37,9 @@ function Shell() {
         </p>
       )}
       <main key={hash} tabIndex={-1}>
-        {page === 'budget' ? (
+        {page === 'trains' ? (
+          <RailPage />
+        ) : page === 'budget' ? (
           <PlanTripPage />
         ) : page === 'destinations' && id ? (
           <DestinationDetailsPage id={id} />

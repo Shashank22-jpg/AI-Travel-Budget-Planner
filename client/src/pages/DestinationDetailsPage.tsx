@@ -1,3 +1,4 @@
+import { Attractions } from '../components/common/BookingDesk';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useCurrency } from '../context/CurrencyContext';
 import { useTrip } from '../context/TripContext';
@@ -41,17 +42,7 @@ export function DestinationDetailsPage({ id }: { id: string }) {
             <ArrowRight size={18} />
           </a>
           <h2>Things to do</h2>
-          <dl className="rows">
-            {d.activities.map((a) => (
-              <div key={a.id}>
-                <dt>
-                  {a.name}
-                  <small>{a.duration}</small>
-                </dt>
-                <dd>{format(a.cost)}</dd>
-              </div>
-            ))}
-          </dl>
+          <Attractions place={to} readOnly />
         </div>
       </div>
     </section>

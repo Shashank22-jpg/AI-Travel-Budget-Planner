@@ -1,0 +1,602 @@
+/* The full-width landscape sits behind both the route and the paper ticket. */
+.hero {
+  background:
+    radial-gradient(ellipse at 1% 43%, #fffaf0 5%, #fffaf0a6 31%, transparent 61%),
+    linear-gradient(164deg, #f0fafb 0%, #bee7fb 43%, #feedd6 86%);
+}
+.globe {
+  z-index: 0;
+}
+.hero .ticket,
+.compact {
+  box-shadow:
+    0 2px 0 white,
+    0 6px 0 #e5ebeb,
+    0 7px 1px #9fb0bd5c,
+    0 18px 36px #0e3f5a1c,
+    0 6px 12px #1b475d0a;
+  border-color: #16364519;
+}
+.ticket .field {
+  transition:
+    background 0.22s,
+    transform 0.22s;
+}
+.ticket .field:hover {
+  transform: translateY(-1px);
+}
+.estimate {
+  box-shadow:
+    inset 0 1px 0 #ffffff80,
+    0 3px 0 #bb3a11,
+    0 5px 9px #c5431124;
+}
+.estimate:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #bb3a11;
+}
+.choose-day {
+  display: grid;
+  gap: 10px;
+  font-weight: 650;
+  font-size: 15px;
+}
+.choose-day input {
+  border: 1px solid #b6c9d6;
+  border-radius: 9px;
+  padding: 10px;
+  color: var(--ink);
+  width: 100%;
+  background: #fbfdff;
+  color-scheme: light;
+  font-size: 16px;
+}
+.budget-layout .compact {
+  margin-bottom: 30px;
+}
+.receipt-head {
+  background: radial-gradient(ellipse at 100% 0, #175373, transparent 85%), var(--ink);
+  isolation: isolate;
+  position: relative;
+}
+.receipt-head::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 55%;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    ellipse 130px 150px at 97% 100%,
+    transparent 0 14px,
+    #dcf6ff26 15px,
+    transparent 16px
+  );
+  mask-image: linear-gradient(110deg, transparent 20%, #000);
+}
+.receipt-body dd small {
+  display: block;
+  font-size: 11px;
+  font-weight: 480;
+  line-height: 1.3;
+  color: var(--sub);
+}
+.rate-caption {
+  font-size: 12px;
+  margin: 0 0 10px;
+  color: var(--sub);
+}
+.desk {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 7px 16px #17394b08;
+  overflow: hidden;
+  background: white;
+}
+.desk-tabs,
+.mode-list,
+.rail-prices,
+.providers,
+.published,
+.quote-done,
+.quote-input,
+.rail-grid h3,
+.rail-grid .row span,
+.service-line,
+.cost-source {
+  display: flex;
+  align-items: center;
+}
+.desk-tabs {
+  background: #eff3f3;
+  border-bottom: 1px solid var(--line);
+}
+.desk-tabs button {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 18px 12px;
+  display: grid;
+  gap: 7px;
+  justify-content: center;
+  color: #47606e;
+}
+.desk-tabs button span,
+.mode-list button,
+.published a,
+.providers a,
+.rail-prices button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: center;
+}
+.desk-tabs button span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.desk-tabs button strong {
+  font-size: 19px;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.desk-tabs button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 -1px 9px #092b3c10;
+}
+.desk-tabs button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  height: 3px;
+  bottom: -1px;
+  background: var(--accent);
+  left: 0;
+  right: 0;
+}
+.desk-tabs button[aria-pressed='true'] svg {
+  color: var(--accent);
+}
+.desk-body {
+  padding: 23px 25px;
+  animation: lift 0.23s ease-out;
+}
+.mode-list,
+.providers,
+.rail-prices {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mode-list button,
+.rail-prices button,
+.providers a,
+.published button {
+  border: 1px solid #d9e1e4;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  padding: 10px 13px;
+  border-radius: 10px;
+}
+.mode-list button:hover,
+.rail-prices button:hover,
+.published button:hover {
+  background: #eff6f8;
+}
+.mode-list button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.source-info,
+.cost-source {
+  font-size: 13px;
+  color: #4b6271;
+  font-weight: 540;
+  letter-spacing: -0.01em;
+  margin-top: 17px;
+}
+.train-option {
+  padding-top: 12px;
+}
+.train-option + .train-option {
+  margin-top: 16px;
+  border-top: 1px dashed #c7d4db;
+}
+.service-line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+  gap: 8px;
+}
+.service-line span {
+  font-size: 13px;
+  font-weight: 550;
+}
+.rail-prices {
+  margin-top: 10px;
+}
+.rail-prices button {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 10px 12px;
+}
+.rail-prices button span {
+  font-size: 12px;
+  font-weight: 540;
+}
+.rail-prices button[aria-pressed='true'],
+.published button[aria-pressed='true'],
+.published button:disabled {
+  background: #fff3ed;
+  color: #a8310a;
+  border-color: #ef784e;
+  opacity: 1;
+}
+.providers {
+  margin: 16px 0 13px;
+  gap: 10px;
+}
+.providers a {
+  color: #144d69;
+  background: #f1f9fc;
+  border-color: #bcdae8;
+}
+.providers a:hover,
+.providers a:focus-visible {
+  transform: translateY(-2px);
+  background: #e3f6ff;
+  box-shadow: 0 3px 0 #cadae1;
+}
+.enter-quote {
+  margin: 6px 0;
+}
+.cost-source {
+  padding-top: 16px;
+  border-top: 1px dashed #cbd6db;
+  gap: 7px;
+}
+.desk-body p.note {
+  margin-top: 12px;
+}
+.provider-note a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.desk .provider-note {
+  font-size: 12px;
+  margin-top: 17px;
+}
+.published {
+  justify-content: space-between;
+  gap: 20px;
+  border-radius: 12px;
+  margin: 14px 0;
+  padding: 15px;
+  background: #f4f7f6;
+}
+.published:first-child {
+  margin-top: 0;
+}
+.published a {
+  font-weight: 710;
+  line-height: 1.25;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+.published a:hover {
+  color: #c8390a;
+}
+.published p,
+.published small {
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.published button {
+  display: grid;
+  gap: 3px;
+  background: white;
+  flex-shrink: 0;
+  padding: 10px 13px;
+  min-width: 96px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.published button span {
+  font-weight: 710;
+  color: var(--ink);
+  font-size: 15px;
+}
+.published + .published {
+  margin-top: 10px;
+}
+.quote-done,
+.quote-input {
+  gap: 12px;
+  border-radius: 12px;
+  background: #eff7f3;
+  padding: 14px;
+  font-size: 14px;
+}
+.quote-done strong {
+  margin-left: 6px;
+}
+.quote-done button {
+  margin-left: auto;
+  text-decoration: underline;
+}
+.quote-input {
+  flex-wrap: wrap;
+  align-items: end;
+}
+.quote-input label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+  flex: 1;
+  min-width: 105px;
+}
+.quote-input input {
+  width: 100%;
+  background: white;
+  border: 1px solid #bdd3cc;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 16px;
+}
+.quote-input small {
+  color: var(--sub);
+  font-size: 13px;
+  width: 100%;
+}
+.quote-input button.text-link {
+  height: 44px;
+}
+.desk-body .text-link:not(.enter-quote) {
+  margin-top: 12px;
+}
+.rail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.rail-grid article {
+  padding: 24px 22px 19px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: 0 4px 0 #cedbdc60;
+  transition:
+    transform 0.28s,
+    box-shadow 0.28s;
+  min-width: 0;
+}
+.rail-grid article:hover {
+  transform: perspective(750px) translateY(-4px) rotateX(2.5deg);
+  box-shadow:
+    0 6px 0 #cedbdc70,
+    0 16px 20px #16364512;
+}
+.rail-grid h3 {
+  font-size: clamp(18px, 1.4vw, 22px);
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rail-grid h3 svg {
+  color: var(--accent);
+}
+.rail-grid .row {
+  margin-top: 17px;
+}
+.rail-grid .row span {
+  gap: 7px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.rail-grid .row strong {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+.rail-grid p {
+  font-size: 13px;
+  margin: 5px 0;
+}
+.rail-grid .row:last-child {
+  border-top: 1px dashed #bdd1da;
+  padding-top: 15px;
+}
+.rail-grid .row:last-child a:first-child {
+  color: #456272;
+}
+.rail-page .searchline {
+  width: min(100%, 370px);
+}
+.rail-page .text-link:hover {
+  color: #bf3b0d;
+}
+.trip-links {
+  margin-top: 24px;
+}
+.trip-links p {
+  font-size: 14px;
+  margin-top: 7px;
+}
+@keyframes lift {
+  from {
+    opacity: 0.5;
+    transform: translateY(4px);
+  }
+}
+@media (max-width: 1110px) {
+  .rail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .desk-body {
+    padding: 17px;
+  }
+  .desk-tabs button strong {
+    font-size: 17px;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    background: linear-gradient(162deg, #f9f9ef, #ccedff 46%, #ffebd2 82%);
+  }
+  .stage {
+    padding-bottom: 36px;
+  }
+  .desk-body {
+    padding: 16px 14px;
+  }
+  .desk-tabs button {
+    padding: 15px 5px;
+  }
+  .desk-tabs button span {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .desk-tabs button strong {
+    font-size: 16px;
+  }
+  .mode-list {
+    gap: 6px;
+  }
+  .mode-list button {
+    font-size: 13px;
+    padding: 9px;
+    flex: 1;
+    gap: 4px;
+  }
+  .mode-list button svg {
+    width: 15px;
+  }
+  .rail-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .published {
+    gap: 10px;
+    align-items: start;
+    flex-wrap: wrap;
+    padding: 13px;
+  }
+  .published button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .quote-input .text-link {
+    margin-top: 0;
+  }
+  .rail-prices button {
+    flex: 1;
+  }
+  .rail-prices:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .service-line {
+    font-size: 13px;
+  }
+  .rail-prices {
+    gap: 6px;
+  }
+  .desk-body .money {
+    font-size: 14px;
+  }
+  .desk-body .custom-activity input {
+    padding-inline: 6px;
+  }
+  .hero .ticket {
+    background: #fffffff7;
+  }
+  .ticket .field strong {
+    font-size: clamp(13px, 3.6vw, 16px);
+  }
+  .ticket .field-icon {
+    max-width: 17px;
+  }
+}
+@media (max-width: 415px) {
+  .mode-list button svg {
+    display: none;
+  }
+  .desk-tabs svg {
+    width: 15px;
+  }
+  .rail-prices button {
+    padding-inline: 9px;
+  }
+  .ticket .c2 .field strong {
+    font-size: 13px;
+  }
+}
+@media print {
+  .trip-links,
+  .desk {
+    display: none;
+  }
+}
+
+.source-info a,
+.return-fares a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 650;
+  color: #165878;
+}
+.return-fares {
+  margin-top: 16px;
+  padding: 13px 15px;
+  background: #f3f8fa;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.return-fares summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.return-fares a {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.return-fares .train-option {
+  margin: 13px 0;
+}
+@media (max-width: 800px) {
+  .budget .receipt .receipt-head {
+    padding: 18px 20px;
+  }
+  .budget .receipt .rows {
+    row-gap: 12px;
+  }
+  .budget .receipt .receipt-body {
+    padding: 14px 20px;
+  }
+  .budget .receipt .receipt-body .stack {
+    margin-bottom: 14px;
+  }
+  .budget .receipt .receipt-body .rows {
+    margin-bottom: 16px;
+  }
+  .budget .receipt .note {
+    margin-top: 4px;
+  }
+  .budget .receipt .print {
+    margin-top: 6px;
+  }
+  .desk-tabs button strong {
+    overflow-wrap: anywhere;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-grid article:hover,
+  .ticket .field:hover,
+  .providers a:hover {
+    transform: none;
+  }
+}

@@ -22,7 +22,7 @@ export function totals(b: ExpenseBreakdown) {
 export function TripResultsPage({ trip }: { trip?: SavedTrip }) {
   const { wizardState, saveTrip } = useTrip();
   const [saved, setSaved] = useState<TripWizardState>();
-  const { format, currency } = useCurrency();
+  const { format, currency, rates } = useCurrency();
   const s = trip?.plan || wizardState;
   const b = trip?.breakdown || calculateTripBudget(s);
   const items = totals(b);
@@ -46,6 +46,12 @@ export function TripResultsPage({ trip }: { trip?: SavedTrip }) {
       </div>
       <div className="perforation" />
       <div className="receipt-body">
+        {currency !== 'INR' && (
+          <div className="rate-caption">
+            FX reference · {rates.asOf}
+            {rates.fallback ? ' · offline' : ''}
+          </div>
+        )}
         <div className="stack" aria-hidden="true">
           {items.map(({ label, amount, color }) => (
             <div key={label} style={{ width: (amount / b.total) * 100 + '%', background: color }} />
@@ -58,7 +64,30 @@ export function TripResultsPage({ trip }: { trip?: SavedTrip }) {
                 <i style={{ background: color }} />
                 {label}
               </dt>
-              <dd>{format(amount)}</dd>
+              <dd>
+                {format(amount)}
+                {(!trip || trip.plan) && (
+                  <small>
+                    {label === 'Travel'
+                      ? s.travelTotal != null
+                        ? 'Entered total'
+                        : s.fareLabel
+                          ? s.transportOneWay || s.returnTicket
+                            ? 'Published'
+                            : 'Est. return'
+                          : s.fareOverride != null
+                            ? 'Entered rate'
+                            : 'Estimate'
+                      : label === 'Stay'
+                        ? s.hotelLabel
+                          ? 'Published'
+                          : s.stayTotal != null || s.exactRoomRate
+                            ? 'Entered'
+                            : 'Estimate'
+                        : ''}
+                  </small>
+                )}
+              </dd>
             </div>
           ))}
         </dl>
@@ -81,7 +110,7 @@ export function TripResultsPage({ trip }: { trip?: SavedTrip }) {
         <button className="print" onClick={() => window.print()}>
           <Printer size={16} /> Print or save PDF
         </button>
-        <p className="note">Planning estimates only. Check current rates before booking.</p>
+        <p className="note">Includes estimates. Confirm prices with each provider.</p>
       </div>
     </aside>
   );

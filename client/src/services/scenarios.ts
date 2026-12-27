@@ -1,3 +1,4 @@
+import { updatePlan } from './itinerary.ts';
 import type { TripWizardState } from '../types';
 import { calculateTripBudget } from './calculationEngine.ts';
 
@@ -7,16 +8,14 @@ export function compareTravelPlans(state: TripWizardState) {
   const suggestions = [];
   let lowest = current.transportation;
   for (const { mode } of state.destination?.transportOptions ?? []) {
-    if (mode === state.transportMode) continue;
-    const fare = calculateTripBudget({
-      ...state,
-      transportMode: mode,
-      fareOverride: undefined,
-    }).transportation;
+    if (state.travelTotal != null || state.fareLabel || mode === state.transportMode) continue;
+    const alternate = updatePlan(state, { transportMode: mode, fareOverride: undefined });
+    const fare = calculateTripBudget(alternate).transportation;
     if (fare < lowest) {
       lowest = fare;
       changes.transportMode = mode;
-      changes.fareOverride = undefined;
+      changes.fareOverride = alternate.fareOverride;
+      changes.fareLabel = alternate.fareLabel;
     }
   }
   if (changes.transportMode) {
@@ -34,7 +33,7 @@ export function compareTravelPlans(state: TripWizardState) {
     exactRoomRate: false,
   } as const;
   const roomCost = calculateTripBudget({ ...state, ...stay }).accommodation;
-  if (roomCost < current.accommodation) {
+  if (state.stayTotal == null && !state.hotelLabel && roomCost < current.accommodation) {
     Object.assign(changes, stay);
     suggestions.push({
       category: 'Stay',

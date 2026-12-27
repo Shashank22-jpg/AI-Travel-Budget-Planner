@@ -30,7 +30,7 @@ export function DestinationCard({ dest: d }: { dest: Destination }) {
           <span>{d.country === 'United Arab Emirates' ? 'UAE' : d.country}</span>
           <h3>{d.name}</h3>
           <p>
-            {format(d.averageDailyCost)} <span>/ day</span>
+            {format(d.averageDailyCost)} <span>/ day est.</span>
           </p>
         </div>
         <ArrowUpRight className="launch" size={22} />

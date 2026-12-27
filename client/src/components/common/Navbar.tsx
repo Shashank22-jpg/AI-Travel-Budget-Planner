@@ -32,7 +32,7 @@ export function Navbar({ page }: { page: string }) {
           {[
             ['home', 'Trip planner'],
             ['destinations', 'Destinations'],
-            ['guide', 'How it works'],
+            ['trains', 'Train fares'],
           ].map(([p, n]) => (
             <a
               href={'#/' + p}

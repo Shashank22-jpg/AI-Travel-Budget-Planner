@@ -6,6 +6,8 @@ import type {
   TransportMode,
 } from '../types';
 
+const money = (amount: number) => Math.round((amount + Number.EPSILON) * 100) / 100;
+
 export function calculateHaversineDistance(
   lat1: number,
   lon1: number,
@@ -86,8 +88,11 @@ export function getTransportCostForMode(mode: TransportMode, state: TripWizardSt
   if (mode === state.transportMode && state.fareOverride != null)
     baseOneWayPerPerson = state.fareOverride;
   const journeyMultiplier = state.transportOneWay ? 1.0 : 2.0;
-  const perPersonTotal = Math.round(baseOneWayPerPerson * journeyMultiplier);
-  const totalAllTravelers = Math.round(perPersonTotal * Math.max(1, state.travelers));
+  const back = mode === state.transportMode ? state.returnTicket?.price : undefined;
+  const perPersonTotal = money(
+    baseOneWayPerPerson + (state.transportOneWay ? 0 : (back ?? baseOneWayPerPerson)),
+  );
+  const totalAllTravelers = money(perPersonTotal * Math.max(1, state.travelers));
 
   return {
     baseOneWayPerPerson,
@@ -101,14 +106,19 @@ export function calculateTripBudget(state: TripWizardState): ExpenseBreakdown {
   const dest = state.destination;
 
   const transportInfo = getTransportCostForMode(state.transportMode, state);
-  const transportation = transportInfo.totalAllTravelers;
+  const transportation = state.travelTotal ?? transportInfo.totalAllTravelers;
 
   const seasonal = getSeasonalFactor(dest, state.selectedMonth);
   const nights = Math.max(0, state.days - 1);
   const accommodation =
-    nights *
-    state.rooms *
-    Math.round(state.nightlyHotelRate * (state.exactRoomRate ? 1 : seasonal.accommodationMultiplier));
+    nights === 0
+      ? 0
+      : (state.stayTotal ??
+        nights *
+          state.rooms *
+          (state.exactRoomRate
+            ? state.nightlyHotelRate
+            : Math.round(state.nightlyHotelRate * seasonal.accommodationMultiplier)));
 
   const food = state.days * state.travelers * state.dailyFoodCostPerPerson;
 
@@ -123,7 +133,7 @@ export function calculateTripBudget(state: TripWizardState): ExpenseBreakdown {
   const emergency = state.emergencyFund;
   const miscellaneous = state.miscellaneousCost;
 
-  const total = Math.round(
+  const total = money(
     transportation +
       accommodation +
       food +
@@ -135,19 +145,19 @@ export function calculateTripBudget(state: TripWizardState): ExpenseBreakdown {
       miscellaneous,
   );
 
-  const costPerPerson = Math.round(total / Math.max(1, state.travelers));
-  const dailyAverage = Math.round(total / Math.max(1, state.days));
+  const costPerPerson = money(total / Math.max(1, state.travelers));
+  const dailyAverage = money(total / Math.max(1, state.days));
 
   return {
-    transportation: Math.round(transportation),
-    accommodation: Math.round(accommodation),
-    food: Math.round(food),
-    activities: Math.round(activities),
-    localTransport: Math.round(localTransport),
-    shopping: Math.round(shopping),
-    insurance: Math.round(insurance),
-    emergency: Math.round(emergency),
-    miscellaneous: Math.round(miscellaneous),
+    transportation: money(transportation),
+    accommodation: money(accommodation),
+    food: money(food),
+    activities: money(activities),
+    localTransport: money(localTransport),
+    shopping: money(shopping),
+    insurance: money(insurance),
+    emergency: money(emergency),
+    miscellaneous: money(miscellaneous),
     total,
     costPerPerson,
     dailyAverage,

@@ -1,23 +1,29 @@
+import { baseline, snapshot, rateTable, endpoint } from '../services/rates';
+import { today } from '../services/itinerary';
 import React, { createContext, useContext, useState } from 'react';
 import { CurrencyCode, CurrencyConfig } from '../types';
 
 export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
-  INR: { code: 'INR', symbol: '₹', name: 'Indian Rupee', rateAgainstINR: 1.0, flag: '🇮🇳' },
-  USD: { code: 'USD', symbol: '$', name: 'US Dollar', rateAgainstINR: 0.012, flag: '🇺🇸' },
-  EUR: { code: 'EUR', symbol: '€', name: 'Euro', rateAgainstINR: 0.011, flag: '🇪🇺' },
-  GBP: { code: 'GBP', symbol: '£', name: 'British Pound', rateAgainstINR: 0.0095, flag: '🇬🇧' },
-  AED: { code: 'AED', symbol: 'AED', name: 'UAE Dirham', rateAgainstINR: 0.044, flag: '🇦🇪' },
-  JPY: { code: 'JPY', symbol: '¥', name: 'Japanese Yen', rateAgainstINR: 1.85, flag: '🇯🇵' },
+  INR: { code: 'INR', symbol: '₹', name: 'Indian Rupee', rateAgainstINR: baseline.INR, flag: '🇮🇳' },
+  USD: { code: 'USD', symbol: '$', name: 'US Dollar', rateAgainstINR: baseline.USD, flag: '🇺🇸' },
+  EUR: { code: 'EUR', symbol: '€', name: 'Euro', rateAgainstINR: baseline.EUR, flag: '🇪🇺' },
+  GBP: { code: 'GBP', symbol: '£', name: 'British Pound', rateAgainstINR: baseline.GBP, flag: '🇬🇧' },
+  AED: { code: 'AED', symbol: 'AED', name: 'UAE Dirham', rateAgainstINR: baseline.AED, flag: '🇦🇪' },
+  JPY: { code: 'JPY', symbol: '¥', name: 'Japanese Yen', rateAgainstINR: baseline.JPY, flag: '🇯🇵' },
 };
 
-export function formatCurrency(amountInINR: number, code: CurrencyCode): string {
-  const config = CURRENCIES[code] || CURRENCIES.INR;
-  const converted = amountInINR * config.rateAgainstINR;
+export function formatCurrency(
+  amountInINR: number,
+  code: CurrencyCode,
+  rate = CURRENCIES[code].rateAgainstINR,
+): string {
+  const converted = amountInINR * rate;
 
   return new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en-US', {
     style: 'currency',
     currency: code === 'INR' ? 'INR' : code,
-    maximumFractionDigits: code === 'JPY' ? 0 : 0,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: code === 'JPY' || (code === 'INR' && Number.isInteger(converted)) ? 0 : 2,
   }).format(converted);
 }
 
@@ -26,6 +32,7 @@ interface CurrencyContextType {
   setCurrency: (code: CurrencyCode) => void;
   format: (amountInINR: number) => string;
   availableCurrencies: CurrencyConfig[];
+  rates: typeof snapshot;
 }
 
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
@@ -44,11 +51,27 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       localStorage.setItem('tb_currency', currency);
     } catch {}
   }, [currency]);
-  const format = (amountInINR: number) => formatCurrency(amountInINR, currency);
+  const [rates, setRates] = useState(snapshot);
+  React.useEffect(() => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 7000);
+    fetch(endpoint + '&date=' + today(), { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rows) => {
+        if (!ctrl.signal.aborted) setRates(rateTable(rows, today()));
+      })
+      .catch(() => {})
+      .finally(() => clearTimeout(timer));
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, []);
+  const format = (amountInINR: number) => formatCurrency(amountInINR, currency, rates.values[currency]);
   const availableCurrencies = Object.values(CURRENCIES);
 
   return (
-    <CurrencyContext.Provider value={{ currency, setCurrency, format, availableCurrencies }}>
+    <CurrencyContext.Provider value={{ currency, setCurrency, format, availableCurrencies, rates }}>
       {children}
     </CurrencyContext.Provider>
   );

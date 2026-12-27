@@ -1,3 +1,4 @@
+import { dates, prettyDate, today } from '../../services/itinerary';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -13,7 +14,7 @@ import {
 } from 'lucide-react';
 import type { LocationData } from '../../types';
 import { useTrip } from '../../context/TripContext';
-import { months, route } from '../../services/places';
+import { route } from '../../services/places';
 import { LocationSearchInput } from './LocationSearchInput';
 
 export function Counter({
@@ -59,12 +60,13 @@ export function TripForm({ compact = false }: { compact?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const from = s.startingLocationData!,
     to = s.destinationData!;
+  const { start, end, past } = dates(s);
   const fields = [
     { label: 'From', value: from.name, Icon: PlaneTakeoff },
     { label: 'To', value: to.name, Icon: MapPin },
     {
       label: 'When',
-      value: s.selectedMonth.slice(0, 3) + ' · ' + s.days + (s.days === 1 ? ' day' : ' days'),
+      value: prettyDate(start) + (s.days === 1 ? ' · 1 day' : ' – ' + prettyDate(end)),
       Icon: CalendarDays,
     },
     {
@@ -140,18 +142,25 @@ export function TripForm({ compact = false }: { compact?: boolean }) {
                   <>
                     {i === 2 ? (
                       <>
-                        <strong>Travel month</strong>
-                        <div className="months">
-                          {months.map((m) => (
-                            <button
-                              key={m}
-                              aria-pressed={s.selectedMonth === m}
-                              onClick={() => set({ selectedMonth: m })}
-                            >
-                              {m.slice(0, 3)}
-                            </button>
-                          ))}
-                        </div>
+                        <label className="choose-day">
+                          Departure date
+                          <input
+                            type="date"
+                            value={start}
+                            min={today()}
+                            onChange={(e) => {
+                              if (e.target.validity.valid && e.target.value)
+                                set({ departureDate: e.target.value });
+                            }}
+                          />
+                        </label>
+                        <p className="note">
+                          {past
+                            ? 'Choose an upcoming date.'
+                            : s.days > 1
+                              ? 'Return and check-out on ' + prettyDate(end, true)
+                              : 'Day trip · no overnight stay'}
+                        </p>
                         <Counter label="Days" n={s.days} max={90} change={(days) => set({ days })} />
                       </>
                     ) : (

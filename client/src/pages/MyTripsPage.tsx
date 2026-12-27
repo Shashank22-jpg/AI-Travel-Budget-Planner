@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, Bookmark, Download, Plus, Trash2 } from 'lucide-react';
+import { TripLinks } from '../components/common/BookingDesk';
 import { ProfileSettingsPage } from './ProfileSettingsPage';
 import { useTrip } from '../context/TripContext';
 import { useCurrency } from '../context/CurrencyContext';
@@ -39,12 +40,20 @@ export function MyTripsPage({ id }: { id?: string }) {
             {s && (
               <dl className="rows">
                 <div>
-                  <dt>{s.transportMode}</dt>
-                  <dd>{s.transportOneWay ? 'One way' : 'Round trip'}</dd>
+                  <dt>
+                    {s.transportMode} {s.fareLabel}
+                  </dt>
+                  <dd>
+                    {s.transportOneWay
+                      ? 'One way'
+                      : s.returnTicket
+                        ? 'Return · ' + s.returnTicket.label
+                        : 'Round trip'}
+                  </dd>
                 </div>
                 {s.days > 1 && (
                   <div>
-                    <dt>{s.accommodationType}</dt>
+                    <dt>{s.hotelLabel || (s.stayTotal != null ? 'Stay' : s.accommodationType)}</dt>
                     <dd>
                       {s.rooms} {s.rooms === 1 ? 'room' : 'rooms'} · {s.days - 1}{' '}
                       {s.days === 2 ? 'night' : 'nights'}
@@ -63,6 +72,7 @@ export function MyTripsPage({ id }: { id?: string }) {
                 ))}
               </dl>
             )}
+            {s?.startingLocationData && s.destinationData && <TripLinks plan={s} />}
             <div className="saved-actions">
               {s && (
                 <a className="dark-btn" href="#/budget" onClick={() => set({ ...blankTrip(), ...s })}>
